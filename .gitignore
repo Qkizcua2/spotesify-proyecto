@@ -1,0 +1,6 @@
+node_modules
+.env
+music/*
+!music/.gitkeep
+checker_report.txt
+*.log
