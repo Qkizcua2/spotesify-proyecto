@@ -1,6 +1,5 @@
-node_modules
-.env
-music/*
-!music/.gitkeep
-checker_report.txt
+node_modules/
 *.log
+.env
+.DS_Store
+dist/

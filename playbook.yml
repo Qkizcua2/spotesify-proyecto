@@ -1,0 +1,43 @@
+---
+- name: Despliegue automático de SpotESIfy
+  hosts: localhost
+  become: yes
+  tasks:
+    - name: Actualizar caché de paquetes
+      apt:
+        update_cache: yes
+        cache_valid_time: 3600
+
+    - name: Instalar dependencias necesarias
+      apt:
+        name:
+          - ca-certificates
+          - curl
+          - gnupg
+        state: present
+
+    - name: Instalar Docker y Docker Compose
+      apt:
+        name:
+          - docker.io
+          - docker-compose-v2
+        state: present
+
+    - name: Asegurar que el servicio Docker está activo
+      service:
+        name: docker
+        state: started
+        enabled: yes
+
+    - name: Levantar la infraestructura de SpotESIfy
+      community.docker.docker_compose_v2:
+        project_src: "{{ ansible_env.HOME }}/spotesify"
+        state: present
+        build: always
+      register: output
+
+    - name: Verificar que los servicios están arriba
+      assert:
+        that:
+          - "output.containers | length > 0"
+        fail_msg: "Error: No se han levantado contenedores."
