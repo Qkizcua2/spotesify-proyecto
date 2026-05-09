@@ -1,0 +1,37 @@
+- name: Despliegue de Produccion SpotESIfy
+  hosts: localhost
+  become: true
+  tasks:
+    - name: 1a. Comprobar si Docker ya esta instalado
+      command: which docker
+      register: docker_check
+      ignore_errors: true
+      changed_when: false
+
+    - name: 1b. Instalar Docker y Docker Compose (Solo si no existe)
+      apt:
+        name: [docker.io, docker-compose-v2]
+        state: present
+        update_cache: yes
+      when: docker_check.rc != 0
+
+    - name: 2. Copiar los ficheros del proyecto a produccion
+      copy:
+        src: /home/alumno/spotesify/
+        dest: /opt/spotesify_prod/
+        mode: '0755'
+
+    - name: 3. Construir las imagenes y levantar los servicios
+      command: docker compose up -d --build
+      args:
+        chdir: /opt/spotesify_prod/
+      register: docker_up
+      changed_when: "'Created' in docker_up.stdout or 'Started' in docker_up.stdout"
+
+    - name: 4. Verificar que la aplicacion arranca correctamente
+      command: curl -s -o /dev/null -w "%{http_code}" http://localhost:80
+      register: curl_check
+      until: curl_check.stdout == "200"
+      retries: 6
+      delay: 5
+      changed_when: false

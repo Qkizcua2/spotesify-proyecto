@@ -84,6 +84,24 @@ services:
     mem_limit: 64m
     restart: unless-stopped
 
+  prometheus:
+    image: prom/prometheus
+    container_name: spotesify-prometheus
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+    networks:
+      - backend
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana
+    container_name: spotesify-grafana
+    ports:
+      - "3001:3000"
+    networks:
+      - backend
+      - frontend
+    restart: unless-stopped
 # ── Redes ────────────────────────────────────────────────────────────────────
 networks:
   frontend:
